@@ -93,6 +93,8 @@ The plugin runs Chrome only on this computer. It cannot use a remote host or a c
 
 Chrome runs with its sandbox. Some Linux systems have no namespaces for the sandbox. There, Chrome starts with `--no-sandbox`, and the Browser tab shows a warning. Read [Security](SECURITY.md) before you use the plugin on such a system.
 
+Headed mode opens a real Chrome window. It needs a desktop session on the system.
+
 The CI workflow runs the tests on macOS, Windows, and Linux. It also runs one real-Chrome test on each system.
 
 ## Docs
