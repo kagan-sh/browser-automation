@@ -52,9 +52,8 @@ to the plugin with `window.kagan.post`, and the plugin answers with
 `kagan/panel`. The panel asks for one frame at a time and paints the JPEG. A
 click, a wheel event or a keystroke becomes one input call to the same page.
 
-The theme link is not in the HTML. kagan adds `/__kagan/theme.css` when the page
-has no link, so the theme loads after `panel.css` and its tokens win. A browser
-outside kagan keeps the fallback colors in `panel.css`.
+The theme link comes after `panel.css` in the HTML, so the theme tokens win
+over the fallback colors. A browser outside kagan keeps the fallbacks.
 
 ## Compared with the built-in Browser tab
 

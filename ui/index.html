@@ -4,9 +4,10 @@
     <meta charset="utf-8" />
     <meta name="color-scheme" content="light dark" />
     <title>Browser</title>
-    <!-- kagan injects /__kagan/theme.css when the page has no link, so its
-         tokens load after panel.css and win over the fallbacks there. -->
+    <!-- kagan serves /__kagan/theme.css. It comes after panel.css so the theme
+         tokens win over the fallbacks there. -->
     <link rel="stylesheet" href="panel.css" />
+    <link id="kagan-theme" rel="stylesheet" href="/__kagan/theme.css" />
   </head>
   <body>
     <header>

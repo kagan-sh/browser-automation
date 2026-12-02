@@ -244,10 +244,9 @@ addEventListener("load", () => {
 });
 })();
 `;
-  const withStyle = html.replace(
-    '<link rel="stylesheet" href="panel.css" />',
-    `<style>\n${css}\n</style>`,
-  );
+  const withStyle = html
+    .replace(/<link id="kagan-theme"[^>]*>\n?/, "")
+    .replace('<link rel="stylesheet" href="panel.css" />', `<style>\n${css}\n</style>`);
   return withStyle.replace("<script src=\"panel.js\"></script>", `<script>\n${fixture}\n${js}\n</script>`);
 }
 
