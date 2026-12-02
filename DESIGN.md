@@ -26,9 +26,10 @@ process, `host.mjs`, and the plugin starts it with `process.run`:
 node host.mjs <command> [flags] --data <plugin data folder>
 ```
 
-The plugin asks for a grant for `node` only. It does not inherit the
-environment of the person. `process.run` gives the login-shell `PATH`, so node
-and npm are found as in a terminal.
+The plugin asks for a grant for `node` only. The plugin's own environment is
+empty, and `process.run` gives the node program a short allowlist. It gives the
+login-shell `PATH` on macOS and Linux, and kagan's own `PATH` on Windows, so
+node and npm are found as in a terminal.
 
 A script runs in its own process, `runner.mjs`, so a script that never returns
 can be killed. The host stops the whole process group. On Windows the host

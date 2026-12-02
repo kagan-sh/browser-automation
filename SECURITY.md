@@ -7,11 +7,14 @@
 | `run`: `node` | Start `host.mjs`, one process for each call |
 | `areas`: `process`, `threads` | Run the host; close sessions of an archived thread |
 
-The plugin inherits no environment. `process.run` gives only the login-shell
-`PATH` and a short list of variables.
+The plugin's own environment is empty. `process.run` gives a program this
+short allowlist: `HOME`, `USERPROFILE`, `APPDATA`, `LOCALAPPDATA`, `XDG_*`,
+`SSH_AUTH_SOCK`, `GH_*`, `LANG`, `TERM`, `KG_DATA_DIR`, `KG_SOCKET`, and the
+`PATH` that kagan resolves for agents. On Windows, it gives kagan's own `PATH`.
 
-The install card says "runs node". The plugin cannot run `bash`, `gh`, `git`,
-or any other program.
+The install card says "runs node", and the grant names `node` only. That node
+process starts Chrome and npm, and node can start any program. The grant limits
+what kagan starts for the plugin. It is not an operating-system sandbox.
 
 ## Chrome
 

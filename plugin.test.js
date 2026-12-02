@@ -14,7 +14,7 @@ function json(file) {
   return JSON.parse(readFileSync(join(root, file), "utf8"));
 }
 
-test("the plugin runs node and inherits no environment", () => {
+test("the plugin runs node and nothing else", () => {
   assert.deepEqual(json("kagan.json").powers.run, [{ program: "node" }]);
 });
 

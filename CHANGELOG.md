@@ -2,8 +2,8 @@
 
 ## 0.3.0
 
-- The plugin runs the host with `node` and no other program. It inherits no
-  environment.
+- The plugin runs the host with `node` and no other program. The plugin's own
+  environment is empty, and the node program gets a short allowlist.
 - Chrome keeps its sandbox. On a Linux system without namespaces, the plugin
   starts Chrome with `--no-sandbox` and shows a warning in the Browser tab.
 - The Chrome debugger accepts no page origin.
