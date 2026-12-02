@@ -181,7 +181,7 @@ async function tool(job) {
       const session = await openSession(threadId, Boolean(input.headed));
       await reveal(threadId);
       return {
-        text: `Opened session ${session.id} (${session.headless ? "headless" : "headed"} Chrome${session.sandboxed === false ? ", no sandbox on this system" : ""}).\nKeep this id for browser_run, browser_screenshot and browser_close. The right sidebar shows it live.`,
+        text: `Opened session ${session.id} (${session.headless ? "headless" : "headed"} Chrome${session.sandboxed !== true ? ", no sandbox on this system" : ""}).\nKeep this id for browser_run, browser_screenshot and browser_close. The right sidebar shows it live.`,
       };
     }
     if (job.name === "browser_run") {
@@ -287,7 +287,7 @@ async function sendState(panelId, threadId) {
       url: session.url ?? "about:blank",
       title: session.title ?? "",
       headless: session.headless,
-      sandboxed: session.sandboxed !== false,
+      sandboxed: session.sandboxed === true,
       createdAt: session.createdAt,
       expiresAt: session.expiresAt,
     })),

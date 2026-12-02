@@ -263,7 +263,7 @@ export function humanOutput(command, result) {
   }
   if (command === "open") {
     const mode = result?.headless === false ? "headed" : "headless";
-    const sandbox = result?.sandboxed === false ? ", no sandbox on this system" : "";
+    const sandbox = result?.sandboxed !== true ? ", no sandbox on this system" : "";
     return `Session ${result?.id} open (${mode} Chrome${sandbox}).`;
   }
   if (command === "list") {

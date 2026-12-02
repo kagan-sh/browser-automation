@@ -33,7 +33,9 @@ export function read(data) {
   if (!existsSync(file)) return null;
   try {
     const value = JSON.parse(readFileSync(file, "utf8"));
-    return value && typeof value.pid === "number" ? value : null;
+    if (!value || typeof value.pid !== "number") return null;
+    // 0.2.0 started Chrome with --no-sandbox and wrote no `sandboxed` field.
+    return { ...value, sandboxed: value.sandboxed === true };
   } catch {
     return null;
   }

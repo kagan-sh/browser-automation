@@ -258,7 +258,10 @@ test("the panel protocol maps each message to one action", () => {
 });
 
 test("the human output says what happened without JSON", () => {
-  assert.match(humanOutput("open", { id: "abc", headless: true }), /Session abc open \(headless Chrome\)/);
+  assert.match(humanOutput("open", { id: "abc", headless: true, sandboxed: true }), /^Session abc open \(headless Chrome\)\.$/);
+  assert.match(humanOutput("open", { id: "abc", headless: true, sandboxed: false }), /no sandbox on this system/);
+  // A record from 0.2.0 has no field, and 0.2.0 ran Chrome unsandboxed.
+  assert.match(humanOutput("open", { id: "abc", headless: true }), /no sandbox on this system/);
   assert.equal(humanOutput("list", []), "No sessions for this thread.");
   assert.match(humanOutput("list", [{ state: "ready", id: "abc", url: "https://example.com", expiresAt: Date.now() + 1000 }]), /ready/);
   assert.equal(humanOutput("preview", { frame: null }), "No new frame.");
