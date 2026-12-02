@@ -35,6 +35,16 @@ async function host(data, argv) {
   }
 }
 
+/**
+ * Stop the plugin's Chrome, then delete the folder it wrote. A failed test
+ * leaves neither a browser nor a profile behind.
+ * @param {string} data
+ */
+async function clean(data) {
+  await host(data, ["shutdown"]);
+  rmSync(data, { recursive: true, force: true });
+}
+
 test("a session browses, snapshots, clicks, fills, captures and closes", {
   timeout: 300_000,
   skip: skip || needsChrome,
@@ -217,7 +227,7 @@ test("a session browses, snapshots, clicks, fills, captures and closes", {
     assert.equal(existsSync(join(data, "browser.json")), false);
     assert.equal(existsSync(join(data, "profile")), true);
   } finally {
-    rmSync(data, { recursive: true, force: true });
+    await clean(data);
   }
 });
 
@@ -246,7 +256,7 @@ test("a script that never returns is stopped at its timeout", {
     assert.equal(list[0].state, "stopped");
     await host(data, ["shutdown"]);
   } finally {
-    rmSync(data, { recursive: true, force: true });
+    await clean(data);
   }
 });
 
@@ -291,7 +301,7 @@ test("a named page persists as a tab between runs", {
     await host(data, ["close", "--thread", "thread-3", "--session", session.id]);
     await host(data, ["shutdown"]);
   } finally {
-    rmSync(data, { recursive: true, force: true });
+    await clean(data);
   }
 });
 
@@ -331,11 +341,22 @@ test("the right-sidebar page paints a frame and forwards input", {
       await page.evaluate((session) => {
         window.dispatchEvent(
           new CustomEvent("kagan", {
-            detail: { type: "state", threadId: "thread-1", sessions: [session, { ...session, id: "stopped-one", state: "stopped" }] },
+            detail: { type: "state", threadId: "thread-1", sessions: [{ ...session, sandboxed: true }, { ...session, id: "stopped-one", state: "stopped" }] },
           }),
         );
       }, ready);
       await page.locator("#sessions li").first().waitFor();
+      assert.equal(await page.locator("#sandbox").isVisible(), false);
+      // A session record from 0.2.0 has no `sandboxed` field, and 0.2.0 ran
+      // Chrome with --no-sandbox: the panel must warn, not stay silent.
+      await page.evaluate((session) => {
+        window.dispatchEvent(
+          new CustomEvent("kagan", {
+            detail: { type: "state", threadId: "thread-1", sessions: [session, { ...session, id: "stopped-one", state: "stopped" }] },
+          }),
+        );
+      }, ready);
+      assert.equal(await page.locator("#sandbox").isVisible(), true);
       assert.match(await page.locator("#sessions").innerText(), /11111111/);
       assert.match(await page.locator("#state").innerText(), /ready/);
 
@@ -389,7 +410,7 @@ test("the right-sidebar page paints a frame and forwards input", {
       await browser.close();
     }
   } finally {
-    rmSync(data, { recursive: true, force: true });
+    await clean(data);
   }
 });
 
@@ -451,6 +472,6 @@ test("a login survives closing the session", {
     await host(data, ["shutdown"]);
   } finally {
     server.close();
-    rmSync(data, { recursive: true, force: true });
+    await clean(data);
   }
 });
