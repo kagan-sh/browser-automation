@@ -217,7 +217,7 @@ async function execute(data, record, connection, scriptFile, timeoutMs) {
       "--script",
       scriptFile,
     ],
-    { detached: true, stdio: ["ignore", "pipe", "pipe"] },
+    { detached: true, stdio: ["ignore", "pipe", "pipe"], windowsHide: true },
   );
   let stdout = "";
   let stderr = "";
@@ -419,7 +419,7 @@ function scheduleStop(data) {
       "--after",
       String(BROWSER_GRACE_MS),
     ],
-    { detached: true, stdio: "ignore" },
+    { detached: true, stdio: "ignore", windowsHide: true },
   );
   child.unref();
 }

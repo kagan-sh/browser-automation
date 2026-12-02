@@ -128,6 +128,7 @@ async function attempt(profile, headless, chosen, sandboxed, failures) {
       child = spawn(binary, launchFlags(profile, headless, sandboxed), {
         detached: true,
         stdio: ["ignore", "ignore", logFd],
+        windowsHide: true,
       });
       // A missing binary reports asynchronously; the exit check below sees it.
       child.on("error", () => undefined);
