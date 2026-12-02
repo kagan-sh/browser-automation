@@ -83,13 +83,13 @@
     },
     {
       "name": "browser_stop",
-      "description": "Stop Chrome for a session, keeping its record and profile.",
+      "description": "Close the session's tab and keep its record. Chrome stops when no session uses it.",
       "input": "schemas/browser_session.json",
       "scope": "all"
     },
     {
       "name": "browser_close",
-      "description": "Close a session, stop Chrome and remove its profile and captures.",
+      "description": "Close the session's tab and remove its captures. The profile and logins stay.",
       "input": "schemas/browser_session.json",
       "scope": "all"
     }

@@ -76,5 +76,6 @@ With `--json`, a failure prints `{"ok":false,"error":{code,message,hint}}` on
 stdout and exits non-zero; `session_unavailable` means reopen, and
 `screenshot_limit` means the capture budget was passed.
 
-An open result with `sandboxed: false` means that Chrome has no sandbox on this
-Linux system. Tell the person.
+An open result with `sandboxed: false` means Chrome has no sandbox: on Linux the
+system may have no namespaces, and an older version of the plugin always ran
+without one. Tell the person.

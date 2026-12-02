@@ -77,13 +77,13 @@ export const COMMANDS = {
     flags: { "--thread": "value", "--json": "bool", ...HELP },
     positionals: 1,
     usage: "stop <session-id> [--json]",
-    summary: "Stop Chrome, keeping the session record",
+    summary: "Close the tab, keeping the session record",
   },
   close: {
     flags: { "--thread": "value", "--json": "bool", ...HELP },
     positionals: 1,
     usage: "close <session-id> [--json]",
-    summary: "Stop Chrome and clear the profile",
+    summary: "Close the tab and remove the captures",
   },
 };
 
@@ -263,7 +263,7 @@ export function humanOutput(command, result) {
   }
   if (command === "open") {
     const mode = result?.headless === false ? "headed" : "headless";
-    const sandbox = result?.sandboxed !== true ? ", no sandbox on this system" : "";
+    const sandbox = result?.sandboxed !== true ? ", no sandbox" : "";
     return `Session ${result?.id} open (${mode} Chrome${sandbox}).`;
   }
   if (command === "list") {

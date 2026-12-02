@@ -77,7 +77,7 @@ Add `--json` for machine output. Add `--help` for the flags of a command. With `
 
 The plugin gives seven tools: `browser_open`, `browser_run`, `browser_screenshot`, `browser_pages`, `browser_list`, `browser_stop`, and `browser_close`. It also gives the `browser-automation` skill.
 
-Use these tools for a page that needs a login or many tabs. For one page with no login, use the built-in Browser tab (`kagan/browser`, or `kg browser`). It needs no install.
+Use these tools for a page that needs a login or many tabs. For one page with no login, use the built-in Browser tab (`kg browser`). It needs no install.
 
 The plugin runs Chrome only on this computer. It cannot use a remote host or a cloud browser.
 
@@ -93,7 +93,7 @@ Chrome runs with its sandbox. Some Linux systems have no namespaces for the sand
 
 Headed mode opens a real Chrome window. It needs a desktop session on the system.
 
-The CI workflow runs the tests on macOS, Windows, and Linux. It also runs one real-Chrome test on each system.
+The CI workflow runs the tests on macOS, Windows, and Linux. It also runs the real-Chrome tests on each system.
 
 ## Docs
 
