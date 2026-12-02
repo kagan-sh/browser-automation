@@ -260,9 +260,9 @@ export function panelAction(message) {
 }
 
 /**
- * The argv the plugin hands `process.run`: node, the host, then the command
- * and its arguments. No shell, so a path with a space or a quote is just a
- * string. Pure, so the bridge is testable without kagan.
+ * The argv the plugin hands `run` after the program: the host, then the
+ * command and its arguments. No shell, so a path with a space or a quote is
+ * just a string. Pure, so the bridge is testable without kagan.
  * @param {string} host absolute path to host.mjs
  * @param {string} command
  * @param {string[]} args

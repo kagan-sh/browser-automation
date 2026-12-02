@@ -15,19 +15,17 @@
 
 ---
 
-Browser Automation is a plugin for [kagan](https://kagan.sh). It gives an agent a local Chrome. The Browser tab in the right sidebar shows the page, and a click in the tab reaches the page. One Chrome with one profile serves all sessions. Thus a login survives a close, and a new session finds it again.
-
-The built-in Browser tab is private and has a fixed set of steps. This plugin adds named tabs, page scripts, a headed mode, and JPEG captures.
+Browser Automation is a plugin for [kagan](https://kagan.sh). It gives an agent a local Chrome with named tabs that keep a login. The Browser tab in the right sidebar shows the page, and a click or a keystroke there reaches it. The built-in Browser tab is private and has a fixed set of steps. This plugin adds a persistent profile, page scripts, a headed mode, and JPEG captures.
 
 ## Install
 
 Install kagan, Google Chrome, and Node.js 20 or later with npm.
 
 ```sh
-kg plugin install git:https://github.com/kagan-sh/browser-automation
+kg plugin install git:https://github.com/kagan-sh/browser-automation@main
 ```
 
-Approve the `node` power. The plugin asks for no other power.
+Approve the `node` program and the `process` and `threads` areas. Set **Chrome executable** in Settings when Chrome is not in its usual folder.
 
 At the first open, the plugin installs `playwright-core` into its data folder. The install uses a lockfile that ships with the plugin. No package goes to the system.
 
@@ -52,7 +50,7 @@ kg browser-automation screenshot <id> --json
 kg browser-automation close <id> --json
 ```
 
-Each script gets a `browser` object. Use `await browser.getPage("main")` for the first tab. Any other name is a named tab that stays between runs.
+Each script gets a `browser` object. Use `await browser.getPage("main")` for the first tab. Any other name is a named tab that stays between runs. Outside a thread, add `--thread <id>` to a session command.
 
 | Page call | Result |
 | --- | --- |
@@ -88,8 +86,8 @@ The plugin runs Chrome only on this computer. It cannot use a remote host or a c
 | Platform | State |
 | --- | --- |
 | macOS | Works |
-| Windows | Works |
-| Linux | Works. Headless Chrome needs no X11 window. |
+| Windows | Tested by CI |
+| Linux | Tested by CI. Headless Chrome needs no X11 window. |
 
 Chrome runs with its sandbox. Some Linux systems have no namespaces for the sandbox. There, Chrome starts with `--no-sandbox`, and the Browser tab shows a warning. Read [Security](SECURITY.md) before you use the plugin on such a system.
 

@@ -31,7 +31,10 @@ test("windows finds Chrome in the per-user and machine folders", () => {
   assert.ok(found.includes("chrome.exe"));
 });
 
-test("windows reads the Program Files variables when they are there", () => {
+test("windows reads the Program Files variables when a setting passes them", () => {
+  // kagan does not pass these variables to a program. A machine-wide Chrome on
+  // another drive needs the Chrome executable setting; the default folders in
+  // the test above cover the usual install.
   const found = candidates(undefined, { ProgramFiles: "D:\\Programs", "ProgramFiles(x86)": "D:\\Programs32" }, "win32");
   assert.ok(found.includes("D:\\Programs\\Google\\Chrome\\Application\\chrome.exe"));
   assert.ok(found.includes("D:\\Programs32\\Google\\Chrome\\Application\\chrome.exe"));
