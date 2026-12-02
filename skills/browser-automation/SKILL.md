@@ -9,9 +9,9 @@ thread and shows the page, so the person can watch and click along; you and the
 person drive the same page.
 
 This plugin runs **local headless Chrome** on the machine where kagan runs. It
-cannot drive kagan's built-in Browser tab (the host keeps it; decision 117), and
-there is no remote host list. Prefer headless unless the person asked to watch a
-real window (`--headed` / `headed: true`).
+keeps one profile, many tabs and page scripts, which kagan's built-in Browser
+tab does not give. There is no remote host list. Prefer headless unless the
+person asked to watch a real window (`--headed` / `headed: true`).
 
 ## Open
 
@@ -75,3 +75,6 @@ Every command takes `--json` for machine output and `--help` for its flags.
 With `--json`, a failure prints `{"ok":false,"error":{code,message,hint}}` on
 stdout and exits non-zero; `session_unavailable` means reopen, and
 `screenshot_limit` means the capture budget was passed.
+
+An open result with `sandboxed: false` means that Chrome has no sandbox on this
+Linux system. Tell the person.

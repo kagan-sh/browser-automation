@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Unit tests
+        run: node --test
+      - name: Tests with real Chrome
+        run: node --test e2e.test.js
+        env:
+          KG_E2E: "1"
+
+  check:
+    name: Plugin check
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # The host's own check, from a pinned kagan release. Update VERSION and
+      # SHA256 together from the release's SHA256SUMS file.
+      - name: Install kagan
+        env:
+          VERSION: 0.16.2
+          SHA256: c5f59fe7ead2105978da553db28600f8d8d7054c055e1db57c5304eb925c0cfe
+        run: |
+          curl -fsSL -o kagan.tar.gz "https://github.com/kagan-sh/kagan/releases/download/v${VERSION}/kagan_${VERSION}_universal.app.tar.gz"
+          echo "${SHA256}  kagan.tar.gz" | shasum -a 256 -c -
+          tar -xzf kagan.tar.gz
+      - name: Check the plugin
+        run: ./kagan.app/Contents/MacOS/kg plugin check .
+        env:
+          KG_NO_START: "1"

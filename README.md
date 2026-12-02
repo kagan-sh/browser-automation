@@ -1,36 +1,49 @@
-# Browser Automation for kagan
+<h3 align="center">
+  <img src="docs/assets/logo.svg" width="80" alt="Browser Automation" /><br />
+  Browser Automation
+</h3>
 
-Let an agent drive a local headless Chrome, and watch it live in kagan's right
-sidebar.
+<p align="center">Drive a real Chrome from kagan, and watch it live.</p>
 
-One Chrome with one persistent profile serves every session: a session is a tab,
-not a browser of its own. So a login, a cookie or a `localStorage` value
-survives closing a session, and the next open finds it again. The plugin's
-**Browser** tab follows the thread on screen and shows the page the last script
-touched.
+<p align="center">
+  <a href="#install">Install</a> · <a href="#usage">Guide</a> · <a href="https://kagan.sh">kagan.sh</a>
+</p>
 
-This is not kagan's built-in **Browser** tab. That tab is host-owned: kagan
-refuses plugins any access to it (decision 117, `docs/plugin-api.md` "Not in
-this API"), and `kg` has no browser command. The plugin's own panel is the
-browser surface.
+<p align="center">
+  <img src="docs/assets/demo.gif" alt="Browser Automation in kagan" width="900" />
+</p>
+
+---
+
+Browser Automation is a plugin for [kagan](https://kagan.sh). It gives an agent a local Chrome. The Browser tab in the right sidebar shows the page, and a click in the tab reaches the page. One Chrome with one profile serves all sessions. Thus a login survives a close, and a new session finds it again.
+
+The built-in Browser tab is private and has a fixed set of steps. This plugin adds named tabs, page scripts, a headed mode, and JPEG captures.
 
 ## Install
 
+Install kagan, Google Chrome, and Node.js 20 or later with npm.
+
 ```sh
-kg plugin install git:https://github.com/kagan-sh/browser-automation@main
+kg plugin install git:https://github.com/kagan-sh/browser-automation
 ```
 
-Approve **runs bash with your environment** when asked. Needs Google Chrome or
-Chromium, plus `node` and `npm` reachable from a login shell (Homebrew or nvm).
-Set **Chrome executable** in the plugin settings when Chrome lives somewhere
-unusual.
+Approve the `node` power. The plugin asks for no other power.
 
-The first `open` installs `playwright-core@1.63.0` into
-`<kagan data>/plugins/dev.kagan.browser-automation/data/runtime`, with
-`--ignore-scripts`. Nothing is installed globally. `kg browser-automation
-prepare` does the same install ahead of time.
+At the first open, the plugin installs `playwright-core` into its data folder. The install uses a lockfile that ships with the plugin. No package goes to the system.
 
-## Try
+## Usage
+
+| Command | Result |
+| --- | --- |
+| `prepare` | Install the browser runtime |
+| `open [--headed]` | Open a session for this thread |
+| `list` | List the sessions of this thread |
+| `run <id> --script <js>` | Run a script in the session |
+| `pages <id>` | List the pages of the session |
+| `screenshot <id> [--page main]` | Save a JPEG of a page |
+| `preview <id>` | Describe the live frame |
+| `stop <id>` | Stop the tab and keep the record |
+| `close <id>` | Stop the tab and remove the captures |
 
 ```sh
 kg browser-automation open --json
@@ -39,81 +52,55 @@ kg browser-automation screenshot <id> --json
 kg browser-automation close <id> --json
 ```
 
-Without `--json` each command prints one plain sentence, or the script's text.
-`--help` on the plugin or any command lists the flags.
+Each script gets a `browser` object. Use `await browser.getPage("main")` for the first tab. Any other name is a named tab that stays between runs.
 
-## Commands
-
-| Command | What it does |
+| Page call | Result |
 | --- | --- |
-| `prepare` | Install the browser runtime if it is missing |
-| `open [--headed]` | Open a session for this thread |
-| `list` | List this thread's sessions |
-| `run <id> --script <js>` / `--script-file <path>` | Run a trusted script |
-| `pages <id>` | List the session's pages, names, URLs and titles |
-| `screenshot <id> [--page main]` | Save a JPEG and return its path |
-| `preview <id>` | Describe the panel's live frame, without image bytes |
-| `stop <id>` | Close the tab, keep the record; logins stay |
-| `close <id>` | Close the tab and remove its captures; logins stay |
+| `goto`, `title`, `url`, `content` | Read the page, or go to an address |
+| `snapshot` | ARIA snapshot with refs such as `e12` |
+| `click`, `fill`, `type`, `press` | Act on the page |
+| `shot` | Save a JPEG in the session folder |
+| `evaluate`, `locator`, `raw` | Full Playwright access |
 
-Every session command takes `--thread <id>` outside a thread. A call from inside
-a thread cannot name another thread's session.
+Limits:
 
-## Script API
+| Limit | Value |
+| --- | --- |
+| Session lifetime | 30 minutes after open |
+| Idle session | Stops after 5 quiet minutes |
+| Sessions per thread | 64 |
+| Script length | 128,000 characters |
+| Text result | 160,000 characters |
+| Captures per run | 4 JPEG files, 500 KB in total |
 
-The script runs with a `browser` object:
+Add `--json` for machine output. Add `--help` for the flags of a command. With `--json`, a failure prints `{"ok":false,"error":{code,message,hint}}` and exits with a non-zero code.
 
-- `await browser.getPage(name)` → page helpers. `"main"` is the first tab; any
-  other name is a named tab that persists between runs.
-- `browser.listPages()` / `browser.pages()` → `[{ name, url, title }]`.
-- Page helpers: `goto`, `snapshot`, `click`, `fill`, `type`, `press`, `title`,
-  `url`, `content`, `evaluate`, `waitForSelector`, `shot`, `locator`, `raw`.
+## For agents
 
-`snapshot()` returns Playwright's AI ARIA snapshot with refs such as `e12`.
-`click("e12")` and `click("ref/e12")` use those refs; anything else is a
-Playwright locator (`text=Sign in`, `#email`). Take a fresh snapshot in the same
-run before clicking a ref: a later run re-takes one, but refs follow document
-order, so they can move after a change.
+The plugin gives seven tools: `browser_open`, `browser_run`, `browser_screenshot`, `browser_pages`, `browser_list`, `browser_stop`, and `browser_close`. It also gives the `browser-automation` skill.
 
-`shot()` writes `shot-N.jpg` in the session folder and returns
-`{ path, mimeType }`. A run may keep at most 4 JPEGs, 500 KB together; a larger
-or non-JPEG capture fails the run.
+Use these tools for a page that needs a login or many tabs. For one page with no login, use the built-in Browser tab (`kagan/browser`, or `kg browser`). It needs no install.
 
-## Session lifetime
+The plugin runs Chrome only on this computer. It cannot use a remote host or a cloud browser.
 
-- A session expires 30 minutes after it opens, and is stopped after 5 quiet
-  minutes. `run`, `pages` and `screenshot` count as activity; watching the live
-  panel does not.
-- `stop` closes the session's tab and keeps the record; `close` also removes its
-  captures. Neither touches the profile, so logins remain. Archiving or deleting
-  the thread closes its sessions.
-- Chrome stays up for ten minutes after the last session ends, so a quick
-  reopen keeps even a session-only login; a detached reaper stops it then, and
-  the profile at `<kagan data>/plugins/dev.kagan.browser-automation/data/profile`
-  keeps persistent logins across restarts. Delete that folder to forget them.
-- `--headed` asks for a window. A running browser keeps its mode; with no open
-  session the plugin restarts it in the mode you asked for.
-- Runs in one session are serialized, and a run that passes its timeout stops
-  the session instead of leaving a stuck script behind.
-- Sessions in different threads share the one browser and run in parallel
-  tabs.
-- Timeouts: 1000–120000 ms. `--timeout-ms 30000` or `--timeout 90s` / `2m` /
-  `1500ms`; a bare number is seconds when 1–120, otherwise milliseconds.
-- Scripts are at most 128000 characters and their text result at most 160000.
-- A thread may hold 64 sessions at once.
+## Platforms
 
-## The Browser tab
+| Platform | State |
+| --- | --- |
+| macOS | Works |
+| Windows | Works |
+| Linux | Works. Headless Chrome needs no X11 window. |
 
-The tab lists this thread's sessions, shows the state, URL and title, and paints
-a fresh frame of the page about every 1.5 seconds while it is open. **Open**
-starts a session, **Stop** and **Close** end one, **Refresh** re-reads the list.
-A click, a scroll or a keystroke in the frame is carried into the page at the
-same place, so you and the agent drive one browser. A click while a script runs
-is refused rather than queued.
+Chrome runs with its sandbox. Some Linux systems have no namespaces for the sandbox. There, Chrome starts with `--no-sandbox`, and the Browser tab shows a warning. Read [Security](SECURITY.md) before you use the plugin on such a system.
 
-## Gaps vs BB
+The CI workflow runs the tests on macOS, Windows, and Linux. It also runs one real-Chrome test on each system.
 
-BB's plugin drives its own desktop browser tab and hosted machines, and posts a
-live preview into the chat. kagan's plugin API has none of that: no host list,
-no chat directives, no web sockets to an arbitrary CDP endpoint. The right
-panel here is the equivalent surface. See `PORT.md` for the item-by-item record.
+## Docs
+
+- [Design notes](DESIGN.md): the parts that differ from the built-in Browser tab
+- [Security](SECURITY.md): powers, the Chrome sandbox, and the profile
+- [Changelog](CHANGELOG.md)
+
+## License
+
+MIT. See [LICENSE](LICENSE).

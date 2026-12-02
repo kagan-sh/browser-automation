@@ -9,19 +9,14 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { jpegSize } from "./core.js";
+import { candidates } from "./chrome.js";
 
 const run = promisify(execFile);
 const HOST = join(dirname(fileURLToPath(import.meta.url)), "host.mjs");
-const CHROME = [
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-  "/Applications/Chromium.app/Contents/MacOS/Chromium",
-  "/usr/bin/google-chrome",
-  "/usr/bin/chromium",
-  "/usr/bin/chromium-browser",
-].find((path) => existsSync(path));
+const CHROME = candidates().find((path) => existsSync(path));
 
 const skip = process.env.KG_E2E ? false : "set KG_E2E=1 to drive real Chrome";
 const needsChrome = CHROME ? false : "no Chrome or Chromium on this machine";
@@ -74,7 +69,7 @@ test("a session browses, snapshots, clicks, fills, captures and closes", {
       id,
       "--script",
       `const p = await browser.getPage("main");
-       await p.goto(${JSON.stringify(`file://${page}`)});
+       await p.goto(${JSON.stringify(pathToFileURL(page).href)});
        return await p.title();`,
     ]);
     assert.equal(browsed.code, 0, browsed.stderr);
@@ -273,7 +268,7 @@ test("a named page persists as a tab between runs", {
       session.id,
       "--script",
       `const p = await browser.getPage("work");
-       await p.goto(${JSON.stringify(`file://${page}`)});
+       await p.goto(${JSON.stringify(pathToFileURL(page).href)});
        return await p.title();`,
     ]);
     assert.equal(first.code, 0, first.stderr);
@@ -321,7 +316,7 @@ test("the right-sidebar page paints a frame and forwards input", {
         window.kagan = { post: (message) => window.__posted.push(message) };
       });
       const local = fileURLToPath(new URL("./ui/index.html", import.meta.url));
-      await page.goto(`file://${local}`);
+      await page.goto(pathToFileURL(local).href);
       await page.waitForFunction(() => window.__posted.some((item) => item.type === "state"));
 
       const ready = {

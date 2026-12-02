@@ -40,7 +40,17 @@ export function candidates(chosen, env = process.env, platform = process.platfor
       "/Applications/Chromium.app/Contents/MacOS/Chromium",
     );
   } else {
-    paths.push("google-chrome", "google-chrome-stable", "chromium", "chromium-browser");
+    paths.push(
+      "/usr/bin/google-chrome",
+      "/usr/bin/google-chrome-stable",
+      "/usr/bin/chromium",
+      "/usr/bin/chromium-browser",
+      "/snap/bin/chromium",
+      "google-chrome",
+      "google-chrome-stable",
+      "chromium",
+      "chromium-browser",
+    );
   }
   return paths.filter((path) => path !== "");
 }

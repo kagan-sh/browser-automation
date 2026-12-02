@@ -1,7 +1,7 @@
 {
   "id": "dev.kagan.browser-automation",
   "name": "Browser Automation",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "kagan": ">=0.1.3",
   "entry": "main.js",
   "icon": "icon.svg",
