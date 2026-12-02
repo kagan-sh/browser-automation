@@ -13,6 +13,7 @@ const el = {
   url: document.getElementById("url"),
   sessions: document.getElementById("sessions"),
   error: document.getElementById("error"),
+  sandbox: document.getElementById("sandbox"),
   open: document.getElementById("open"),
   refresh: document.getElementById("refresh"),
   stop: document.getElementById("stop"),
@@ -65,6 +66,7 @@ function paint() {
     ? "No session"
     : `${session.state} · ${session.id.slice(0, 8)}`;
   el.state.title = session ? `${threadId} · ${session.id}` : "";
+  el.sandbox.hidden = !(live && session && session.sandboxed === false);
   el.open.disabled = opening;
   el.stop.disabled = !live;
   el.close.disabled = !session;

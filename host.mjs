@@ -124,6 +124,7 @@ async function cmdOpen(data) {
         threadId,
         state: "ready",
         headless,
+        sandboxed: connection.sandboxed,
         pageId: await targetId(page),
         createdAt: now,
         expiresAt: now + SESSION_TTL_MS,

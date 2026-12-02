@@ -12,7 +12,7 @@ import { acquire, alive } from "./store.js";
 
 const LOCK_STALE_MS = 60_000;
 
-/** @typedef {{ pid: number, endpoint: string, binary: string, headless: boolean, startedAt: number }} Browser */
+/** @typedef {{ pid: number, endpoint: string, binary: string, headless: boolean, sandboxed: boolean, startedAt: number }} Browser */
 
 /** @param {string} data */
 export function recordPath(data) {
@@ -93,6 +93,7 @@ export async function ensureLocked(data, options) {
     endpoint: launched.endpoint,
     binary: launched.binary,
     headless: options.headless,
+    sandboxed: launched.sandboxed,
     startedAt: Date.now(),
   };
   write(data, record);

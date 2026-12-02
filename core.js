@@ -29,6 +29,7 @@ export const REOPEN_HINT =
  * @property {string} threadId
  * @property {SessionState} state
  * @property {boolean} headless
+ * @property {boolean} [sandboxed] false when Linux had no namespaces for Chrome
  * @property {number} createdAt
  * @property {number} expiresAt
  * @property {number} lastUsed

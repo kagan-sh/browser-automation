@@ -15,6 +15,7 @@ const HOST = filePath(new URL("./host.mjs", import.meta.url).href);
  * @property {string} threadId
  * @property {"ready"|"stopped"|"closed"} state
  * @property {boolean} headless
+ * @property {boolean} [sandboxed]
  * @property {string} pageId
  * @property {number} createdAt
  * @property {number} expiresAt

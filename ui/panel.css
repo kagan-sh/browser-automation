@@ -211,6 +211,10 @@ button.danger:hover:not(:disabled) {
   color: var(--failed);
 }
 
+.warn {
+  color: var(--needs, #a86a00);
+}
+
 .note {
   flex: 0 0 auto;
   margin: 0;
