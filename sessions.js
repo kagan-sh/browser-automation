@@ -5,12 +5,7 @@
  */
 import { run } from "kagan/process";
 import { settings } from "kagan/host";
-import { BrowserError, errorOf, filePath, hostCommand, parseJson } from "./core.js";
-
-/** Login/GUI PATH often lacks nvm; prefer Homebrew then nvm shims. */
-const PATH_PREFIX =
-  'export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$PATH"; ' +
-  'for d in "$HOME"/.nvm/versions/node/*/bin; do [ -d "$d" ] && PATH="$d:$PATH"; done; ';
+import { BrowserError, errorOf, filePath, nodeCommand, parseJson } from "./core.js";
 
 const HOST = filePath(new URL("./host.mjs", import.meta.url).href);
 
@@ -76,8 +71,8 @@ function chromePath() {
  * @param {number} timeoutMs
  */
 async function call(command, args, timeoutMs) {
-  const line = hostCommand(PATH_PREFIX, HOST, command, args, dataDir(), chromePath());
-  const result = await run("bash", ["-c", line], { timeoutMs });
+  const argv = nodeCommand(HOST, command, args, dataDir(), chromePath());
+  const result = await run("node", argv, { timeoutMs });
   if (result.exitCode !== 0) {
     throw failure(result.stderr || result.stdout);
   }

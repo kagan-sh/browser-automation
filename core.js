@@ -259,22 +259,17 @@ export function panelAction(message) {
 }
 
 /**
- * The one `bash -c` line the plugin runs for a host command. Pure, so the
- * bridge's quoting is testable without Kagan.
- * @param {string} prefix shell setup, such as a PATH export
+ * The argv the plugin hands `process.run`: node, the host, then the command
+ * and its arguments. No shell, so a path with a space or a quote is just a
+ * string. Pure, so the bridge is testable without kagan.
  * @param {string} host absolute path to host.mjs
  * @param {string} command
  * @param {string[]} args
  * @param {string} data the plugin's data folder
  * @param {string} [chrome] a Chrome executable the person chose
  */
-export function hostCommand(prefix, host, command, args, data, chrome) {
-  const argv = ["node", shellQuote(host), command, ...args.map(shellQuote), "--data", shellQuote(data)];
-  if (chrome) argv.push("--chrome", shellQuote(chrome));
-  return prefix + argv.join(" ");
-}
-
-/** @param {string} value */
-export function shellQuote(value) {
-  return `'${String(value).replace(/'/g, `'"'"'`)}'`;
+export function nodeCommand(host, command, args, data, chrome) {
+  const argv = [host, command, ...args, "--data", data];
+  if (chrome) argv.push("--chrome", chrome);
+  return argv;
 }

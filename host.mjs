@@ -2,9 +2,9 @@
 // @ts-check
 /**
  * The node half of the plugin: one short-lived process per call, speaking JSON
- * on stdout. The plugin runs it through `bash` so a GUI PATH still finds
- * Homebrew or nvm. Chrome, the runtime install and the records live in their
- * own modules; this file is the commands.
+ * on stdout. The plugin runs it with `process.run` and a grant for `node` only;
+ * Chrome, the runtime install and the records live in their own modules; this
+ * file is the commands.
  */
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
