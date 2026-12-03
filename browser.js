@@ -12,7 +12,7 @@ import { acquire, alive } from "./store.js";
 
 const LOCK_STALE_MS = 60_000;
 
-/** @typedef {{ pid: number, endpoint: string, binary: string, headless: boolean, startedAt: number }} Browser */
+/** @typedef {{ pid: number, endpoint: string, binary: string, headless: boolean, sandboxed: boolean, startedAt: number }} Browser */
 
 /** @param {string} data */
 export function recordPath(data) {
@@ -33,7 +33,9 @@ export function read(data) {
   if (!existsSync(file)) return null;
   try {
     const value = JSON.parse(readFileSync(file, "utf8"));
-    return value && typeof value.pid === "number" ? value : null;
+    if (!value || typeof value.pid !== "number") return null;
+    // 0.2.0 started Chrome with --no-sandbox and wrote no `sandboxed` field.
+    return { ...value, sandboxed: value.sandboxed === true };
   } catch {
     return null;
   }
@@ -93,6 +95,7 @@ export async function ensureLocked(data, options) {
     endpoint: launched.endpoint,
     binary: launched.binary,
     headless: options.headless,
+    sandboxed: launched.sandboxed,
     startedAt: Date.now(),
   };
   write(data, record);

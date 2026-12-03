@@ -9,6 +9,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { IDLE_TTL_MS, SESSION_TTL_MS } from "./core.js";
+import { read as readBrowser } from "./browser.js";
 import { sessionPath, writeSession } from "./store.js";
 
 const run = promisify(execFile);
@@ -231,13 +232,26 @@ test("a ready session whose browser is gone is marked stopped", async () => {
   }
 });
 
-/** @param {string} data @param {number} pid */
-function browserRecord(data, pid) {
+/** @param {string} data @param {number} pid @param {Record<string, any>} [extra] */
+function browserRecord(data, pid, extra = {}) {
   writeFileSync(
     join(data, "browser.json"),
-    JSON.stringify({ pid, endpoint: "http://127.0.0.1:1", binary: "chrome", headless: true, startedAt: Date.now() }),
+    JSON.stringify({ pid, endpoint: "http://127.0.0.1:1", binary: "chrome", headless: true, startedAt: Date.now(), ...extra }),
   );
 }
+
+test("a Chrome record from 0.2.0 reads as unsandboxed", async () => {
+  const data = mkdtempSync(join(tmpdir(), "browser-host-"));
+  try {
+    // 0.2.0 always started Chrome with --no-sandbox and wrote no field.
+    browserRecord(data, 999_994);
+    assert.equal(readBrowser(data).sandboxed, false);
+    browserRecord(data, 999_993, { sandboxed: true });
+    assert.equal(readBrowser(data).sandboxed, true);
+  } finally {
+    rmSync(data, { recursive: true, force: true });
+  }
+});
 
 test("the reaper stops an idle browser and leaves a busy one", async () => {
   const data = mkdtempSync(join(tmpdir(), "browser-host-"));

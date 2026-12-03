@@ -4,8 +4,10 @@
     <meta charset="utf-8" />
     <meta name="color-scheme" content="light dark" />
     <title>Browser</title>
-    <link id="kagan-theme" rel="stylesheet" href="/__kagan/theme.css" />
+    <!-- kagan serves /__kagan/theme.css. It comes after panel.css so the theme
+         tokens win over the fallbacks there. -->
     <link rel="stylesheet" href="panel.css" />
+    <link id="kagan-theme" rel="stylesheet" href="/__kagan/theme.css" />
   </head>
   <body>
     <header>
@@ -45,6 +47,12 @@
 
     <ul id="sessions"></ul>
     <p id="error" class="error" hidden></p>
+    <p id="sandbox" class="note warn" hidden>
+      Chrome is running without its sandbox. On Linux this can happen when
+      namespaces are unavailable; an older version of the plugin always ran
+      without one. A page that escapes the renderer is not contained. Read the
+      Security page: https://github.com/kagan-sh/browser-automation/blob/main/SECURITY.md
+    </p>
     <p class="muted note">Clicks and keystrokes here go to the page. Scripts the agent runs see the same page.</p>
 
     <script src="panel.js"></script>

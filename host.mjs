@@ -2,9 +2,9 @@
 // @ts-check
 /**
  * The node half of the plugin: one short-lived process per call, speaking JSON
- * on stdout. The plugin runs it through `bash` so a GUI PATH still finds
- * Homebrew or nvm. Chrome, the runtime install and the records live in their
- * own modules; this file is the commands.
+ * on stdout. The plugin runs it with `process.run` and a grant for `node` only;
+ * Chrome, the runtime install and the records live in their own modules; this
+ * file is the commands.
  */
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -124,6 +124,7 @@ async function cmdOpen(data) {
         threadId,
         state: "ready",
         headless,
+        sandboxed: connection.sandboxed,
         pageId: await targetId(page),
         createdAt: now,
         expiresAt: now + SESSION_TTL_MS,
@@ -216,7 +217,7 @@ async function execute(data, record, connection, scriptFile, timeoutMs) {
       "--script",
       scriptFile,
     ],
-    { detached: true, stdio: ["ignore", "pipe", "pipe"] },
+    { detached: true, stdio: ["ignore", "pipe", "pipe"], windowsHide: true },
   );
   let stdout = "";
   let stderr = "";
@@ -418,7 +419,7 @@ function scheduleStop(data) {
       "--after",
       String(BROWSER_GRACE_MS),
     ],
-    { detached: true, stdio: "ignore" },
+    { detached: true, stdio: "ignore", windowsHide: true },
   );
   child.unref();
 }

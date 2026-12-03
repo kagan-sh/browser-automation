@@ -10,7 +10,7 @@ import {
   errorBody,
   expireRecord,
   filePath,
-  hostCommand,
+  nodeCommand,
   imageFailure,
   jpegSize,
   liveness,
@@ -201,23 +201,30 @@ test("errors carry a code and a next step", () => {
   assert.equal(errorBody(new Error("boom")).error.code, "command_failed");
 });
 
-test("the bridge builds one quoted bash line", () => {
-  const line = hostCommand(
-    "export PATH=x; ",
-    "/p host/host.mjs",
-    "run",
-    ["--thread", "t'1", "--script", "a b"],
-    "/data dirs",
-    "/chrome path",
+test("the bridge runs the host with node and no shell", () => {
+  assert.deepEqual(
+    nodeCommand("/p host/host.mjs", "run", ["--thread", "t'1", "--script", "a b"], "/data dirs", "/chrome path"),
+    [
+      "/p host/host.mjs",
+      "run",
+      "--thread",
+      "t'1",
+      "--script",
+      "a b",
+      "--data",
+      "/data dirs",
+      "--chrome",
+      "/chrome path",
+    ],
   );
-  assert.equal(
-    line,
-    `export PATH=x; node '/p host/host.mjs' run '--thread' 't'"'"'1' '--script' 'a b' --data '/data dirs' --chrome '/chrome path'`,
-  );
-  assert.equal(
-    hostCommand("", "/h.mjs", "list", ["--thread", "t"], "/d"),
-    "node '/h.mjs' list '--thread' 't' --data '/d'",
-  );
+  assert.deepEqual(nodeCommand("/h.mjs", "list", ["--thread", "t"], "/d"), [
+    "/h.mjs",
+    "list",
+    "--thread",
+    "t",
+    "--data",
+    "/d",
+  ]);
 });
 
 test("the panel protocol maps each message to one action", () => {
@@ -251,7 +258,10 @@ test("the panel protocol maps each message to one action", () => {
 });
 
 test("the human output says what happened without JSON", () => {
-  assert.match(humanOutput("open", { id: "abc", headless: true }), /Session abc open \(headless Chrome\)/);
+  assert.match(humanOutput("open", { id: "abc", headless: true, sandboxed: true }), /^Session abc open \(headless Chrome\)\.$/);
+  assert.match(humanOutput("open", { id: "abc", headless: true, sandboxed: false }), /, no sandbox\)\.$/);
+  // A record from 0.2.0 has no field, and 0.2.0 ran Chrome unsandboxed.
+  assert.match(humanOutput("open", { id: "abc", headless: true }), /, no sandbox\)\.$/);
   assert.equal(humanOutput("list", []), "No sessions for this thread.");
   assert.match(humanOutput("list", [{ state: "ready", id: "abc", url: "https://example.com", expiresAt: Date.now() + 1000 }]), /ready/);
   assert.equal(humanOutput("preview", { frame: null }), "No new frame.");
