@@ -45,7 +45,19 @@ jobs:
           curl -fsSL -o kagan.tar.gz "https://github.com/kagan-sh/kagan/releases/download/v${VERSION}/kagan_${VERSION}_universal.app.tar.gz"
           echo "${SHA256}  kagan.tar.gz" | shasum -a 256 -c -
           tar -xzf kagan.tar.gz
+      # The check runs in an app, so start one that shows no window and keeps
+      # its own data folder. A check on the default socket would need the
+      # person's app.
       - name: Check the plugin
-        run: ./kagan.app/Contents/MacOS/kg plugin check .
         env:
+          KG_DATA_DIR: ${{ runner.temp }}/kagan-data
+          KG_SOCKET: ${{ runner.temp }}/kagan.sock
           KG_NO_START: "1"
+        run: |
+          ./kagan.app/Contents/MacOS/kg --offscreen &
+          for _ in $(seq 60); do
+            ./kagan.app/Contents/MacOS/kg status >/dev/null 2>&1 && break
+            sleep 1
+          done
+          ./kagan.app/Contents/MacOS/kg plugin check .
+          ./kagan.app/Contents/MacOS/kg window quit
